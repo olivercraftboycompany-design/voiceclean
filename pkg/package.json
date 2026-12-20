@@ -1,0 +1,28 @@
+{
+  "name": "voiceclean",
+  "type": "module",
+  "description": "Voice cleanup with classical DSP only (no AI/ML): hum notch, MCRA + MMSE-LSA noise reduction, transient (clang/pop/click) suppression, YIN pitch, voice gate. Rust library, CLI, C ABI and WebAssembly.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/olivercraftboycompany-design/voiceclean"
+  },
+  "files": [
+    "voiceclean_bg.wasm",
+    "voiceclean.js",
+    "voiceclean.d.ts"
+  ],
+  "main": "voiceclean.js",
+  "types": "voiceclean.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ],
+  "keywords": [
+    "audio",
+    "dsp",
+    "noise-reduction",
+    "speech",
+    "denoise"
+  ]
+}
