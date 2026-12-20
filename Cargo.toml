@@ -1,0 +1,48 @@
+[package]
+name = "voiceclean"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT"
+description = "Voice cleanup with classical DSP only (no AI/ML): hum notch, MCRA + MMSE-LSA noise reduction, transient (clang/pop/click) suppression, YIN pitch, voice gate. Rust library, CLI, C ABI and WebAssembly."
+readme = "README.md"
+keywords = ["audio", "dsp", "noise-reduction", "speech", "denoise"]
+categories = ["multimedia::audio", "wasm"]
+# Change this to your repo before publishing:
+repository = "https://github.com/olivercraftboycompany-design/voiceclean"
+exclude = ["pkg/*", "examples/web/*", "TEST_RESULTS.md"]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = ["cli"]
+# WAV file helpers (clean_file, read_wav, write_wav)
+wav = ["dep:hound"]
+# The `voiceclean` command line tool
+cli = ["wav", "dep:clap"]
+
+[dependencies]
+rustfft = "6.2"
+hound = { version = "3.5", optional = true }
+clap = { version = "4.5", features = ["derive"], optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[[bin]]
+name = "voiceclean"
+path = "src/bin/voiceclean.rs"
+required-features = ["cli"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[[example]]
+name = "clean_wav"
+required-features = ["wav"]

@@ -1,0 +1,16 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# pkg/ (prebuilt WebAssembly) is committed on purpose so it can be served by a CDN.
+# Do not ignore it.
+
+# local scratch
+*.wav
+*.profile
+!tests/**/*.wav
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
