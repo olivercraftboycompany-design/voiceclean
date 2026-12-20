@@ -9,8 +9,6 @@ You can use it as:
 - a **C / C++ library** through a C ABI (`include/voiceclean.h`, a cdylib)
 - **WebAssembly**: prebuilt in `pkg/`, so you can import it from a CDN with nothing installed
 
-> Replace `olivercraftboycompany-design` below (and in `Cargo.toml`) with your GitHub user once the repo is pushed.
-
 ## Use it from the browser (no install)
 
 ```html
