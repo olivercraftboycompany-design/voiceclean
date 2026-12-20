@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Voiceclean Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      .x-app { max-width: 520px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
+      .x-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+      .x-top h1 { font: var(--type-title); margin: 0; }
+      .x-card { padding: 18px; border-radius: var(--r-m); background: var(--fill-tertiary); display: grid; gap: 12px; }
+      .x-card h2 { font: var(--type-heading); margin: 0; }
+      .x-label { font: var(--type-label); color: var(--text-secondary); margin: 0; }
+      .x-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .x-row > .x-grow { flex: 1 1 140px; }
+      .x-big {
+        min-height: 52px; padding: 0 20px; border-radius: var(--r-s); border: 0;
+        background: var(--fill-primary); color: var(--text-primary-on);
+        font: var(--type-body); font-weight: var(--weight-medium); cursor: pointer;
+        transition: transform var(--dur-quick) var(--ease-out), opacity var(--dur-quick) ease;
+      }
+      .x-big:active { transform: scale(0.97); }
+      .x-big:disabled { opacity: 0.45; cursor: default; }
+      .x-big--ghost { background: var(--fill-primary-on); color: var(--text-primary); border: 1px solid var(--stroke-primary); }
+      .x-big--danger { background: var(--fill-system-red); color: #fff; }
+      .x-big[aria-pressed="true"] { background: var(--fill-system-orange); color: #fff; border-color: transparent; }
+      .x-input {
+        min-height: 52px; padding: 0 14px; border-radius: var(--r-s); border: 1px solid var(--stroke-primary);
+        background: var(--fill-primary-on); color: var(--text-primary);
+        font: var(--type-heading); letter-spacing: 0.15em; text-transform: uppercase; min-width: 0; width: 100%;
+      }
+      .x-input::placeholder { letter-spacing: 0.05em; color: var(--text-secondary); font: var(--type-body); }
+      .x-code { font: var(--type-display); letter-spacing: 0.12em; margin: 0; line-height: 1.1; }
+      .x-link { font: var(--type-small); color: var(--text-secondary); overflow-wrap: anywhere; margin: 0; }
+      .x-timer { font: var(--type-figure); font-variant-numeric: tabular-nums; margin: 0; }
+      .x-msg { font: var(--type-small); margin: 0; padding: 10px 12px; border-radius: var(--r-s); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); }
+      .x-msg--err { border-color: var(--fill-system-red); }
+      .x-or { font: var(--type-caption); color: var(--text-secondary); text-align: center; margin: 0; }
+      [hidden] { display: none !important; }
+
+      .x-switch {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;
+        min-height: 64px; padding: 12px 14px; border-radius: var(--r-s); cursor: pointer;
+        background: var(--fill-primary-on); border: 1px solid var(--stroke-primary); color: var(--text-primary);
+        font: var(--type-body); font-weight: var(--weight-medium); text-align: left;
+      }
+      .x-switch small { display: block; font: var(--type-caption); color: var(--text-secondary); font-weight: var(--weight-regular); }
+      .x-switch:disabled { opacity: 0.5; cursor: default; }
+      .x-track { position: relative; flex: none; width: 64px; height: 36px; border-radius: var(--r-pill); background: var(--stroke-primary); transition: background var(--dur-quick) ease; }
+      .x-track::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); transition: transform var(--dur-quick) var(--ease-out);
+      }
+      .x-switch[aria-checked="true"] .x-track { background: var(--fill-system-green); }
+      .x-switch[aria-checked="true"] .x-track::after { transform: translateX(28px); }
+
+      .x-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--r-s); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); }
+      .x-seg button {
+        min-height: var(--tap); border: 0; border-radius: 9px; background: transparent; color: var(--text-secondary);
+        font: var(--type-label); cursor: pointer;
+      }
+      .x-seg button[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); }
+      .x-seg button:disabled { cursor: default; opacity: 0.5; }
+      .x-range { width: 100%; min-height: var(--tap); accent-color: var(--fill-system-green); }
+      .x-split { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .x-val { font: var(--type-label); font-variant-numeric: tabular-nums; }
+
+      .x-meter { height: 12px; border-radius: var(--r-pill); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); overflow: hidden; }
+      .x-meter > i { display: block; height: 100%; width: 0; background: var(--fill-system-green); border-radius: inherit; transition: width 60ms linear; }
+      .x-meter.is-hot > i { background: var(--fill-system-orange); }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <main class="main">
+        <div class="x-app">
+          <div class="x-top">
+            <h1>Voiceclean Call</h1>
+            <span class="chip" id="status" role="status" aria-live="polite">Ready</span>
+          </div>
+
+          <!-- Call -->
+          <section class="x-card" aria-label="Call">
+            <div id="v-idle" class="x-card" style="padding:0;background:none">
+              <button class="x-big" id="btn-start" type="button">Start call</button>
+              <p class="x-or">or join with a code</p>
+              <div class="x-row">
+                <input class="x-input x-grow" id="code-in" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Room code" aria-label="Room code" />
+                <button class="x-big x-big--ghost" id="btn-join" type="button">Join</button>
+              </div>
+            </div>
+
+            <div id="v-wait" class="x-card" style="padding:0;background:none" hidden>
+              <p class="x-label">Your room code</p>
+              <p class="x-code" id="code-out">------</p>
+              <p class="x-link" id="link-out"></p>
+              <div class="x-row">
+                <button class="x-big x-big--ghost x-grow" id="btn-share" type="button">Share link</button>
+                <button class="x-big x-big--ghost x-grow" id="btn-cancel" type="button">Cancel</button>
+              </div>
+              <p class="x-label">Send the link or code. The call connects when they join.</p>
+            </div>
+
+            <div id="v-call" class="x-card" style="padding:0;background:none" hidden>
+              <div class="x-split">
+                <p class="x-label" id="call-with">In call</p>
+                <p class="x-timer" id="timer">0:00</p>
+              </div>
+              <div class="x-row">
+                <button class="x-big x-big--ghost x-grow" id="btn-mute" type="button" aria-pressed="false">Mute</button>
+                <button class="x-big x-big--danger x-grow" id="btn-hang" type="button">Hang up</button>
+              </div>
+              <button class="x-big x-big--ghost" id="btn-play" type="button" hidden>Tap to hear the other person</button>
+            </div>
+
+            <p class="x-msg" id="msg" hidden></p>
+            <audio id="remote" autoplay playsinline></audio>
+          </section>
+
+          <!-- Enhancer -->
+          <section class="x-card" aria-label="Enhancer">
+            <button class="x-switch" id="sw" type="button" role="switch" aria-checked="true">
+              <span>Voiceclean enhancer<small id="sw-note">Loading…</small></span>
+              <span class="x-track" aria-hidden="true"></span>
+            </button>
+            <div>
+              <p class="x-label" id="strength-label">Strength</p>
+              <div class="x-seg" role="group" aria-labelledby="strength-label" id="seg">
+                <button type="button" data-s="gentle" aria-pressed="false">Gentle</button>
+                <button type="button" data-s="normal" aria-pressed="true">Normal</button>
+                <button type="button" data-s="max" aria-pressed="false">Max</button>
+              </div>
+            </div>
+            <div>
+              <div class="x-split">
+                <label class="x-label" for="demuffle">De-muffle</label>
+                <span class="x-val" id="demuffle-val">0.60</span>
+              </div>
+              <input class="x-range" id="demuffle" type="range" min="0" max="1" step="0.05" value="0.6" />
+            </div>
+            <div class="x-split">
+              <span class="x-label">Added latency</span>
+              <span class="x-val" id="latency">–</span>
+            </div>
+          </section>
+
+          <!-- Mic -->
+          <section class="x-card" aria-label="Microphone">
+            <div class="x-split">
+              <h2>Your mic</h2>
+              <span class="x-label" id="meter-note">Off</span>
+            </div>
+            <div class="x-meter" id="meter" role="meter" aria-label="Mic level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+            <button class="x-big x-big--ghost" id="btn-test" type="button" aria-pressed="false">Test mic</button>
+            <p class="x-label">Test mic plays your cleaned voice back to you. Use headphones, or it will howl. Flip the enhancer to hear the difference.</p>
+          </section>
+        </div>
+      </main>
+      <footer class="foot">
+        <p>Built-in browser noise suppression + voiceclean (no AI). Open source: <a class="link" href="https://github.com/olivercraftboycompany-design/voiceclean" target="_blank" rel="noopener">github.com/olivercraftboycompany-design/voiceclean</a></p>
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+      (function () {
+        var WASM_URL = "https://cdn.jsdelivr.net/gh/olivercraftboycompany-design/voiceclean@v0.1.0/pkg/voiceclean.js";
+        var ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+        var $ = function (id) { return document.getElementById(id); };
+
+        // ---------- state ----------
+        var CleanerCls = null, wasmState = "loading"; // loading | ok | failed
+        var ctx = null, micStream = null, src = null, proc = null, dest = null, analyser = null, monitor = null, sink = null;
+        var cleaner = null, enhOn = true, strength = "normal", demuffle = 0.6;
+        var peer = null, call = null, role = null, muted = false, testing = false;
+        var timerId = null, callStart = 0, endedByMe = false, discTimer = null;
+
+        // ---------- UI helpers ----------
+        function setStatus(text, live) {
+          var s = $("status");
+          s.textContent = text;
+          s.className = live ? "chip chip--solid" : "chip";
+        }
+        function showMsg(text, isErr) {
+          var m = $("msg");
+          if (!text) { m.hidden = true; return; }
+          m.textContent = text;
+          m.className = "x-msg" + (isErr ? " x-msg--err" : "");
+          m.hidden = false;
+        }
+        function view(name) {
+          $("v-idle").hidden = name !== "idle";
+          $("v-wait").hidden = name !== "wait";
+          $("v-call").hidden = name !== "call";
+        }
+        function busy(b) { $("btn-start").disabled = b; $("btn-join").disabled = b; }
+
+        // ---------- voiceclean wasm ----------
+        // Load the wasm-bindgen glue as a classic script: fetch its source, drop the
+        // module syntax, and run it in a function scope.
+        function loadVoiceclean() {
+          var IM = "imp" + "ort", EX = "exp" + "ort";
+          var wasmUrl = WASM_URL.replace(/[^/]+$/, "voiceclean_bg.wasm");
+          return fetch(WASM_URL)
+            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+            .then(function (code) {
+              code = code
+                .replace(new RegExp(IM + "\\.meta\\.url", "g"), JSON.stringify(WASM_URL))
+                .replace(new RegExp(EX + "\\s+default\\s+([\\w$]+)\\s*;?", "g"), "__vcDefault = $1;")
+                .replace(new RegExp(EX + "\\s*\\{[^}]*\\}\\s*;?", "g"), "")
+                .replace(new RegExp(EX + "\\s+(?=(async\\s+)?(class|function|const|let|var)\\b)", "g"), "");
+              var mod = new Function(
+                "var __vcDefault;\n" + code +
+                "\n;return { init: __vcDefault || (typeof __wbg_init !== 'undefined' ? __wbg_init : undefined), Cleaner: typeof Cleaner !== 'undefined' ? Cleaner : undefined };"
+              )();
+              if (!mod.init || !mod.Cleaner) throw new Error("voiceclean exports missing");
+              return Promise.resolve()
+                .then(function () { return mod.init({ module_or_path: wasmUrl }); })
+                .catch(function () { return mod.init(wasmUrl); }) // older wasm-bindgen takes the path itself
+                .then(function () { return mod.Cleaner; });
+            });
+        }
+
+        loadVoiceclean()
+          .then(function (C) { CleanerCls = C; })
+          .then(function () { wasmState = "ok"; if (ctx) makeCleaner(); updateEnhUI(); })
+          .catch(function (e) { console.warn("voiceclean failed", e); wasmState = "failed"; updateEnhUI(); });
+
+        function makeCleaner() {
+          if (!CleanerCls || !ctx) return;
+          var old = cleaner;
+          try {
+            var c = new CleanerCls(ctx.sampleRate, strength, true, 10);
+            c.setBypass(!enhOn);
+            c.setDemuffleStrength(demuffle);
+            cleaner = c;
+          } catch (e) {
+            console.warn(e);
+            cleaner = null;
+            wasmState = "failed";
+          }
+          if (old) { try { old.free(); } catch (e) {} }
+          updateEnhUI();
+        }
+
+        function updateEnhUI() {
+          var sw = $("sw"), failed = wasmState === "failed";
+          sw.disabled = failed;
+          sw.setAttribute("aria-checked", String(enhOn && !failed));
+          $("seg").querySelectorAll("button").forEach(function (b) {
+            b.disabled = failed;
+            b.setAttribute("aria-pressed", String(b.dataset.s === strength));
+          });
+          $("demuffle").disabled = failed;
+          var note = failed ? "Enhancer couldn't load" : wasmState === "loading" ? "Loading…" : enhOn ? "On" : "Off, browser cleanup only";
+          $("sw-note").textContent = note;
+          if (cleaner && ctx) {
+            var lat = typeof cleaner.latency === "function" ? cleaner.latency() : cleaner.latency;
+            $("latency").textContent = enhOn ? ((lat / ctx.sampleRate) * 1000).toFixed(1) + " ms" : "0 ms (off)";
+          } else {
+            $("latency").textContent = failed ? "n/a" : "–";
+          }
+        }
+
+        $("sw").addEventListener("click", function () {
+          enhOn = !enhOn;
+          if (cleaner) cleaner.setBypass(!enhOn);
+          updateEnhUI();
+        });
+        $("seg").addEventListener("click", function (e) {
+          var b = e.target.closest("button");
+          if (!b || b.disabled || b.dataset.s === strength) return;
+          strength = b.dataset.s;
+          if (ctx && CleanerCls) makeCleaner(); else updateEnhUI();
+        });
+        $("demuffle").addEventListener("input", function (e) {
+          demuffle = parseFloat(e.target.value);
+          $("demuffle-val").textContent = demuffle.toFixed(2);
+          if (cleaner) cleaner.setDemuffleStrength(demuffle);
+        });
+
+        // ---------- audio graph (started from a tap) ----------
+        function ensureAudio() {
+          if (micStream && ctx) {
+            return ctx.state === "suspended" ? ctx.resume() : Promise.resolve();
+          }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          ctx = ctx || new AC();
+          var resumed = ctx.resume();
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return Promise.reject({ name: "NotSupported" });
+          }
+          return navigator.mediaDevices
+            .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })
+            .then(function (stream) {
+              micStream = stream;
+              src = ctx.createMediaStreamSource(stream);
+              proc = ctx.createScriptProcessor(1024, 1, 1);
+              proc.onaudioprocess = function (ev) {
+                var input = ev.inputBuffer.getChannelData(0);
+                var out = ev.outputBuffer.getChannelData(0);
+                if (cleaner) {
+                  try { out.set(cleaner.process(input)); return; } catch (e) { console.warn(e); }
+                }
+                out.set(input);
+              };
+              dest = ctx.createMediaStreamDestination();
+              analyser = ctx.createAnalyser();
+              analyser.fftSize = 1024;
+              monitor = ctx.createGain();
+              monitor.gain.value = testing ? 1 : 0;
+              sink = ctx.createGain();
+              sink.gain.value = 0;
+              src.connect(proc);
+              proc.connect(dest);
+              proc.connect(analyser);
+              proc.connect(monitor);
+              monitor.connect(ctx.destination);
+              proc.connect(sink); // keeps the processor pulled in Chrome
+              sink.connect(ctx.destination);
+              makeCleaner();
+              startMeter();
+              applyMute();
+              return resumed;
+            });
+        }
+
+        function outStream() {
+          // Fall back to the raw WebRTC-cleaned mic if the enhancer is unavailable.
+          return wasmState === "ok" && dest ? dest.stream : micStream;
+        }
+
+        function micError(e) {
+          var n = e && e.name;
+          if (n === "NotAllowedError" || n === "SecurityError") return "Microphone access was blocked. Allow the mic for this site in your browser settings, then try again.";
+          if (n === "NotFoundError") return "No microphone found. Plug one in or check your device settings.";
+          if (n === "NotReadableError") return "Your mic is busy in another app. Close it and try again.";
+          if (n === "NotSupported") return "This browser can't use the microphone here. Try Chrome.";
+          return "Couldn't start the microphone.";
+        }
+
+        // ---------- meter ----------
+        var meterRunning = false;
+        function startMeter() {
+          if (meterRunning) return;
+          meterRunning = true;
+          var buf = new Float32Array(analyser.fftSize), el = $("meter"), bar = el.firstElementChild;
+          $("meter-note").textContent = "Live";
+          (function tick() {
+            analyser.getFloatTimeDomainData(buf);
+            var sum = 0;
+            for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+            var rms = Math.sqrt(sum / buf.length);
+            var db = 20 * Math.log10(rms + 1e-8);
+            var pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+            bar.style.width = pct + "%";
+            el.classList.toggle("is-hot", pct > 88);
+            el.setAttribute("aria-valuenow", String(Math.round(pct)));
+            requestAnimationFrame(tick);
+          })();
+        }
+
+        // ---------- test mic ----------
+        $("btn-test").addEventListener("click", function () {
+          var b = this;
+          if (testing) {
+            testing = false;
+            if (monitor) monitor.gain.value = 0;
+            b.textContent = "Test mic";
+            b.setAttribute("aria-pressed", "false");
+            return;
+          }
+          b.disabled = true;
+          ensureAudio()
+            .then(function () {
+              testing = true;
+              monitor.gain.value = 1;
+              b.textContent = "Stop test";
+              b.setAttribute("aria-pressed", "true");
+              showMsg(call ? "" : "Testing: you should hear yourself. Use headphones.", false);
+            })
+            .catch(function (e) { showMsg(micError(e), true); })
+            .then(function () { b.disabled = false; });
+        });
+
+        // ---------- mute ----------
+        function applyMute() {
+          if (micStream) micStream.getAudioTracks().forEach(function (t) { t.enabled = !muted; });
+          if (dest) dest.stream.getAudioTracks().forEach(function (t) { t.enabled = !muted; });
+        }
+        $("btn-mute").addEventListener("click", function () {
+          muted = !muted;
+          applyMute();
+          this.setAttribute("aria-pressed", String(muted));
+          this.textContent = muted ? "Unmute" : "Mute";
+        });
+
+        // ---------- codes and links ----------
+        var ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        function newCode() {
+          var a = new Uint32Array(6), s = "";
+          crypto.getRandomValues(a);
+          for (var i = 0; i < 6; i++) s += ALPHA[a[i] % ALPHA.length];
+          return s;
+        }
+        function cleanCode(v) { return (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
+        function linkFor(code) { return location.origin + location.pathname + location.search + "#" + code; }
+        function readHash() {
+          var c = cleanCode(location.hash.slice(1));
+          if (c.length === 6 && !peer) {
+            $("code-in").value = c;
+            showMsg("You've been invited. Tap Join to connect.", false);
+          }
+        }
+        window.addEventListener("hashchange", readHash);
+        readHash();
+        $("code-in").addEventListener("input", function () { this.value = cleanCode(this.value); });
+        $("code-in").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btn-join").click(); });
+
+        // ---------- call wiring ----------
+        function wireCall(c) {
+          call = c;
+          endedByMe = false;
+          setStatus("Connecting", false);
+          view("call");
+          $("call-with").textContent = "Connecting…";
+          c.on("stream", function (remote) {
+            var a = $("remote");
+            a.srcObject = remote;
+            var p = a.play();
+            if (p && p.catch) p.catch(function () { $("btn-play").hidden = false; });
+            onConnected();
+          });
+          c.on("close", function () { endCall(endedByMe ? "Call ended." : "The other person left the call."); });
+          c.on("error", function (e) { console.warn(e); endCall("The call dropped."); });
+          var pc = c.peerConnection;
+          if (pc) {
+            pc.addEventListener("iceconnectionstatechange", function () {
+              var st = pc.iceConnectionState;
+              if (st === "connected" || st === "completed") {
+                clearTimeout(discTimer);
+                if (call === c && timerId) { setStatus("Connected", true); showMsg(""); }
+              } else if (st === "disconnected") {
+                setStatus("Reconnecting", false);
+                clearTimeout(discTimer);
+                discTimer = setTimeout(function () { if (call === c) endCall("The other person left or lost connection."); }, 6000);
+              } else if (st === "failed") {
+                if (call === c) endCall("Couldn't keep the connection. Try a different network, or start a new call.");
+              }
+            });
+          }
+        }
+
+        function onConnected() {
+          if (timerId) return;
+          setStatus("Connected", true);
+          showMsg("");
+          $("call-with").textContent = "Connected";
+          callStart = Date.now();
+          var tick = function () {
+            var s = Math.floor((Date.now() - callStart) / 1000);
+            var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+            $("timer").textContent = (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(r).padStart(2, "0");
+          };
+          tick();
+          timerId = setInterval(tick, 1000);
+        }
+
+        function teardown() {
+          clearInterval(timerId); timerId = null;
+          clearTimeout(discTimer);
+          var c = call, p = peer;
+          call = null; peer = null; role = null;
+          if (c) { try { c.close(); } catch (e) {} }
+          if (p) { try { p.destroy(); } catch (e) {} }
+          $("remote").srcObject = null;
+          $("btn-play").hidden = true;
+          muted = false; applyMute();
+          $("btn-mute").setAttribute("aria-pressed", "false");
+          $("btn-mute").textContent = "Mute";
+          busy(false);
+        }
+
+        function endCall(text) {
+          if (!call && !peer) return;
+          var hadTimer = !!timerId;
+          teardown();
+          setStatus("Ended", false);
+          $("timer").textContent = "0:00";
+          view("idle");
+          showMsg(text, !hadTimer && text.indexOf("Call ended") !== 0);
+          if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        }
+
+        function peerError(e) {
+          var t = e && e.type;
+          if (t === "peer-unavailable") return "Room not found. Check the code, or ask the other person to start a new call.";
+          if (t === "network" || t === "server-error" || t === "socket-error" || t === "socket-closed") return "Couldn't reach the call server. Check your connection and try again.";
+          if (t === "browser-incompatible") return "This browser can't make calls. Try Chrome.";
+          if (t === "webrtc") return "The connection failed. Try again.";
+          return "Something went wrong with the call. Try again.";
+        }
+
+        // ---------- host ----------
+        function host(attempt) {
+          var code = newCode();
+          var p = new Peer("vcall-" + code, { config: ICE });
+          peer = p; role = "host";
+          setStatus("Starting", false);
+          p.on("open", function () {
+            if (peer !== p) return;
+            $("code-out").textContent = code;
+            $("link-out").textContent = linkFor(code);
+            view("wait");
+            setStatus("Waiting", false);
+            showMsg("");
+          });
+          p.on("call", function (c) {
+            if (call) { try { c.close(); } catch (e) {} return; }
+            c.answer(outStream());
+            wireCall(c);
+          });
+          p.on("error", function (e) {
+            if (peer !== p) return;
+            if (e.type === "unavailable-id" && attempt < 3) {
+              try { p.destroy(); } catch (x) {} peer = null; host(attempt + 1); return;
+            }
+            if (call && e.type !== "network" && e.type !== "server-error") return;
+            var t = peerError(e);
+            teardown(); view("idle"); setStatus("Ready", false); showMsg(t, true);
+          });
+          p.on("disconnected", function () {
+            // Lost the signaling server; keep any live call, reconnect so new joins still work.
+            if (peer === p && !p.destroyed) { try { p.reconnect(); } catch (e) {} }
+          });
+        }
+
+        $("btn-start").addEventListener("click", function () {
+          if (peer) return;
+          if (typeof Peer === "undefined") { showMsg("Couldn't load the calling library. Check your connection and reload.", true); return; }
+          busy(true);
+          showMsg("");
+          setStatus("Starting", false);
+          ensureAudio()
+            .then(function () { host(0); })
+            .catch(function (e) { busy(false); setStatus("Ready", false); showMsg(micError(e), true); });
+        });
+
+        $("btn-cancel").addEventListener("click", function () {
+          teardown(); view("idle"); setStatus("Ready", false); showMsg("");
+        });
+
+        $("btn-share").addEventListener("click", function () {
+          var code = $("code-out").textContent, url = linkFor(code), b = this;
+          var done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Share link"; }, 1800); };
+          if (navigator.share) {
+            navigator.share({ title: "Voiceclean Call", text: "Join my call, code " + code, url: url }).catch(function () {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(url).then(function () { done("Link copied"); }, function () { done("Copy failed"); });
+          } else {
+            done("Copy the link above");
+          }
+        });
+
+        // ---------- join ----------
+        $("btn-join").addEventListener("click", function () {
+          if (peer) return;
+          var code = cleanCode($("code-in").value);
+          if (code.length !== 6) { showMsg("Enter the 6-character room code.", true); $("code-in").focus(); return; }
+          if (typeof Peer === "undefined") { showMsg("Couldn't load the calling library. Check your connection and reload.", true); return; }
+          busy(true);
+          showMsg("");
+          setStatus("Connecting", false);
+          ensureAudio()
+            .then(function () {
+              var p = new Peer({ config: ICE });
+              peer = p; role = "join";
+              p.on("open", function () {
+                if (peer !== p) return;
+                var c = p.call("vcall-" + code, outStream());
+                if (!c) { teardown(); view("idle"); setStatus("Ready", false); showMsg("Couldn't place the call. Try again.", true); return; }
+                wireCall(c);
+                $("call-with").textContent = "Calling " + code + "…";
+              });
+              p.on("error", function (e) {
+                if (peer !== p) return;
+                if (call && timerId && e.type !== "peer-unavailable") return;
+                var t = peerError(e);
+                teardown(); view("idle"); setStatus("Ready", false); showMsg(t, true);
+              });
+            })
+            .catch(function (e) { busy(false); setStatus("Ready", false); showMsg(micError(e), true); });
+        });
+
+        // ---------- hang up / audio unlock ----------
+        $("btn-hang").addEventListener("click", function () {
+          endedByMe = true;
+          endCall("Call ended.");
+        });
+        $("btn-play").addEventListener("click", function () {
+          var b = this;
+          if (ctx) ctx.resume();
+          $("remote").play().then(function () { b.hidden = true; }, function () {});
+        });
+
+        window.addEventListener("pagehide", function () { if (call || peer) teardown(); });
+        updateEnhUI();
+      })();
+    </script>
+  </body>
+</html>
