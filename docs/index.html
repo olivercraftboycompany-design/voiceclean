@@ -173,7 +173,7 @@
     <script>
       (function () {
         var WASM_URL = "https://cdn.jsdelivr.net/gh/olivercraftboycompany-design/voiceclean@v0.1.0/pkg/voiceclean.js";
-        var ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+        var ICE = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: ["turn:free.expressturn.com:3478?transport=udp", "turn:free.expressturn.com:3478?transport=tcp"], username: "000000002113230641", credential: "p9Lrazjot0YMRg1/NnYrxxvlxBM=" }] };
         var $ = function (id) { return document.getElementById(id); };
 
         // ---------- state ----------
